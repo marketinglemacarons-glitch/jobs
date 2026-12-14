@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Le Macarons Jobs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a1e2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LM Jobs">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+html,body{margin:0;height:100%;background:#7a1e2c;overflow:hidden}
+body{padding-top:env(safe-area-inset-top)}
+#app{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top);width:100%;height:calc(100% - env(safe-area-inset-top));border:0;background:#f6f1ea}
+#splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#7a1e2c;color:#f1d9b0;font:600 16px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;transition:opacity .4s;z-index:5}
+#splash img{width:96px;height:96px;border-radius:24px;margin-bottom:16px}
+#splash.gone{opacity:0;pointer-events:none}
+#bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9;background:#231c18;color:#fff;border-radius:14px;padding:12px 14px;font:14px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:none;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#bar span{flex:1}
+#bar button{border:0;border-radius:10px;padding:9px 14px;font:700 14px inherit;font-family:inherit}
+#bar .go{background:#b8913f;color:#fff}#bar .x{background:transparent;color:#ccc}
+#off{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;background:#f6f1ea;color:#231c18;font:16px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;z-index:8}
+</style>
+</head>
+<body>
+<div id="splash"><img src="icons/icon-192.png" alt=""><div>Le Macarons Jobs</div></div>
+<iframe id="app" title="Le Macarons job orders" allow="clipboard-write"></iframe>
+<div id="off"><div><b style="font-size:18px">No internet</b><br>Connect to the internet and the app will load again.</div></div>
+<div id="bar"><span id="bartext">Install the Le Macarons app on this device</span><button class="go" id="inst">Install</button><button class="x" id="close">Later</button></div>
+<script>
+{
+const APP_URL = 'https://script.google.com/macros/s/AKfycbwiDzkJ0K37TGTacNuhpLGLvpPuLEwd70NsnbYggSCF44mIzJeCoWp6Vhk2l3pCMJ8c/exec';
+const frame = document.getElementById('app'), splash = document.getElementById('splash'), off = document.getElementById('off');
+const bar = document.getElementById('bar'), inst = document.getElementById('inst'), close = document.getElementById('close');
+frame.addEventListener('load', () => setTimeout(() => splash.classList.add('gone'), 300));
+frame.src = APP_URL;
+setTimeout(() => splash.classList.add('gone'), 8000);
+
+const showOff = () => { off.style.display = navigator.onLine ? 'none' : 'flex'; };
+window.addEventListener('online', () => { showOff(); frame.src = APP_URL; });
+window.addEventListener('offline', showOff); showOff();
+
+const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+let dismissed = false; try { dismissed = localStorage.getItem('lmj_nobar') === '1'; } catch (e) {}
+const hide = () => { bar.style.display = 'none'; try { localStorage.setItem('lmj_nobar', '1'); } catch (e) {} };
+close.onclick = hide;
+
+let promptEvt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); promptEvt = e;
+  if (!standalone && !dismissed) bar.style.display = 'flex';
+});
+inst.onclick = () => { if (promptEvt) { promptEvt.prompt(); promptEvt.userChoice.finally(() => { promptEvt = null; bar.style.display = 'none'; }); } else hide(); };
+window.addEventListener('appinstalled', () => { bar.style.display = 'none'; });
+
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (ios && !standalone && !dismissed) {
+  document.getElementById('bartext').textContent = 'To install: tap the Share button, then "Add to Home Screen"';
+  inst.style.display = 'none'; close.textContent = 'OK';
+  setTimeout(() => { bar.style.display = 'flex'; }, 2500);
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
