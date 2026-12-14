@@ -17,8 +17,8 @@
 html,body{margin:0;height:100%;background:#7a1e2c;overflow:hidden}
 body{padding-top:env(safe-area-inset-top)}
 #app{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top);width:100%;height:calc(100% - env(safe-area-inset-top));border:0;background:#f6f1ea}
-#splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#7a1e2c;color:#f1d9b0;font:600 16px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;transition:opacity .4s;z-index:5}
-#splash img{width:96px;height:96px;border-radius:24px;margin-bottom:16px}
+#splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;color:#7a1e2c;font:600 15px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;transition:opacity .4s;z-index:5}
+#splash img{width:240px;max-width:70%;height:auto;margin-bottom:18px}
 #splash.gone{opacity:0;pointer-events:none}
 #bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9;background:#231c18;color:#fff;border-radius:14px;padding:12px 14px;font:14px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:none;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 #bar span{flex:1}
@@ -28,7 +28,7 @@ body{padding-top:env(safe-area-inset-top)}
 </style>
 </head>
 <body>
-<div id="splash"><img src="icons/icon-192.png" alt=""><div>Le Macarons Jobs</div></div>
+<div id="splash"><img src="icons/logo-wide.png" alt="Le Macarons Chocolatier"><div>Job orders</div></div>
 <iframe id="app" title="Le Macarons job orders" allow="clipboard-write"></iframe>
 <div id="off"><div><b style="font-size:18px">No internet</b><br>Connect to the internet and the app will load again.</div></div>
 <div id="bar"><span id="bartext">Install the Le Macarons app on this device</span><button class="go" id="inst">Install</button><button class="x" id="close">Later</button></div>
