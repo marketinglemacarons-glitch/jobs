@@ -1,6 +1,6 @@
 // Keeps the app shell (page, icon, logo) on the device so it opens instantly.
 // Job data always comes live from the Google app; nothing private is cached.
-const CACHE = 'lmjobs-v5';
+const CACHE = 'lmjobs-v6';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest?v=2', 'icons/icon-192-v2.png', 'icons/icon-512-v2.png', 'icons/apple-touch-icon-v2.png', 'icons/logo-wide.png'];
 
 self.addEventListener('install', e => {
