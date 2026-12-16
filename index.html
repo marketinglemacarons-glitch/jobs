@@ -53,8 +53,18 @@ const nbar = document.getElementById('nbar');
 const canBadge = 'setAppBadge' in navigator;
 let lastN = 0;
 const setBadge = n => { if (!canBadge) return; (n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); };
+const fromApp = o => /^https:\/\/([\w-]+\.)*googleusercontent\.com$/.test(o) || o === 'https://script.google.com'; // only our Google app
+
+// keep a copy of the login here: phones may wipe the inner Google page's storage when the app is closed
 window.addEventListener('message', e => {
-  if (!/^https:\/\/([\w-]+\.)*googleusercontent\.com$/.test(e.origin) && e.origin !== 'https://script.google.com') return; // only our app may set it
+  if (!fromApp(e.origin)) return;
+  const d = e.data; if (!d) return;
+  if (d.lmjAsk && e.source) { let t = ''; try { t = localStorage.getItem('lmj_tok') || ''; } catch (x) {} e.source.postMessage({ lmjToken: t }, e.origin); }
+  if (typeof d.lmjSave === 'string') { try { if (d.lmjSave) localStorage.setItem('lmj_tok', d.lmjSave); else localStorage.removeItem('lmj_tok'); } catch (x) {} }
+});
+
+window.addEventListener('message', e => {
+  if (!fromApp(e.origin)) return;
   const d = e.data; if (!d || typeof d.lmjBadge !== 'number') return;
   lastN = Math.max(0, Math.min(99, Math.round(d.lmjBadge)));
   setBadge(lastN);
