@@ -26,9 +26,10 @@ body{padding-top:env(safe-area-inset-top)}
 #splash .spin{width:26px;height:26px;margin-top:18px;border:3px solid #eadfd2;border-top-color:#7a1e2c;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 #bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9;background:#231c18;color:#fff;border-radius:14px;padding:12px 14px;font:14px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:none;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
-#bar span{flex:1}
-#bar button{border:0;border-radius:10px;padding:9px 14px;font:700 14px inherit;font-family:inherit}
-#bar .go{background:#b8913f;color:#fff}#bar .x{background:transparent;color:#ccc}
+#bar span,.bar2 span{flex:1}
+#bar button,.bar2 button{border:0;border-radius:10px;padding:9px 14px;font:700 14px inherit;font-family:inherit}
+#bar .go,.bar2 .go{background:#b8913f;color:#fff}#bar .x,.bar2 .x{background:transparent;color:#ccc}
+.bar2{position:fixed;left:12px;right:12px;top:calc(70px + env(safe-area-inset-top));z-index:9;background:#231c18;color:#fff;border-radius:14px;padding:12px 14px;font:14px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:none;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 #off{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;background:#f6f1ea;color:#231c18;font:16px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;z-index:8}
 </style>
 </head>
@@ -36,6 +37,7 @@ body{padding-top:env(safe-area-inset-top)}
 <div id="splash"><img src="icons/logo-wide.png" alt="Le Macarons Chocolatier"><div>Job orders</div><div class="spin"></div></div>
 <iframe id="app" title="Le Macarons job orders" allow="clipboard-write" src="https://script.google.com/macros/s/AKfycbwiDzkJ0K37TGTacNuhpLGLvpPuLEwd70NsnbYggSCF44mIzJeCoWp6Vhk2l3pCMJ8c/exec"></iframe>
 <div id="off"><div><b style="font-size:18px">No internet</b><br>Connect to the internet and the app will load again.</div></div>
+<div id="nbar" class="bar2"><span>Show your number of deliveries on the app icon?</span><button class="go" id="non">Turn on</button><button class="x" id="noff">Later</button></div>
 <div id="bar"><span id="bartext">Install the Le Macarons app on this device</span><button class="go" id="inst">Install</button><button class="x" id="close">Later</button></div>
 <script>
 {
@@ -45,6 +47,24 @@ const bar = document.getElementById('bar'), inst = document.getElementById('inst
 // keep the logo screen until the app says its screen is ready (no blank gap); safety limit 12 s
 const done = () => splash.classList.add('gone');
 window.addEventListener('message', e => { if (e.data === 'lmj-ready') done(); });
+
+// red number on the app icon (drivers: how many deliveries they have)
+const nbar = document.getElementById('nbar');
+const canBadge = 'setAppBadge' in navigator;
+let lastN = 0;
+const setBadge = n => { if (!canBadge) return; (n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); };
+window.addEventListener('message', e => {
+  if (!/^https:\/\/([\w-]+\.)*googleusercontent\.com$/.test(e.origin) && e.origin !== 'https://script.google.com') return; // only our app may set it
+  const d = e.data; if (!d || typeof d.lmjBadge !== 'number') return;
+  lastN = Math.max(0, Math.min(99, Math.round(d.lmjBadge)));
+  setBadge(lastN);
+  // iPhone shows icon numbers only after "Allow notifications" (asked once, drivers only)
+  let asked = false; try { asked = localStorage.getItem('lmj_nask') === '1'; } catch (x) {}
+  if (d.driver && canBadge && window.Notification && Notification.permission === 'default' && !asked) nbar.style.display = 'flex';
+});
+const noAsk = () => { nbar.style.display = 'none'; try { localStorage.setItem('lmj_nask', '1'); } catch (x) {} };
+document.getElementById('noff').onclick = noAsk;
+document.getElementById('non').onclick = () => { noAsk(); Notification.requestPermission().then(() => setBadge(lastN)).catch(() => {}); };
 setTimeout(done, 12000);
 
 const showOff = () => { off.style.display = navigator.onLine ? 'none' : 'flex'; };
